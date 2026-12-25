@@ -7,8 +7,10 @@
 | **M705C Crosstalk Canceller** | LOUDSPEAKERS THAT PLAY AS HEADPHONES DO | [#echo](https://xtm.wbsps.ca/#echo) | new; from [M705](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M705-Hybrid-Network) | [wbs-inserts](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/tree/main/inserts/src) |
 <!-- /made:top -->
 
-The ECHO bucket of the Ward-Beck XTM (PROCESSING → ECHO): echo and crosstalk cancellers as inserts on any flow. A bucket of
-ten: six M705E, four M705C. They take their numbers from the family of the M705 Hybrid Network.
+The ECHO bucket of the Ward-Beck XTM (PROCESSING → ECHO): echo and crosstalk cancellers as inserts on any flow. The first bucket holds
+ten modules: six M705E and four M705C. A second bucket holds ten M401F feedback suppressors
+([Feedback-Suppressor](https://github.com/WardBeckSystems/M401F-Feedback-Suppressor.WBSps.ca), its own repository).
+The M705E and M705C take their numbers from the family of the M705 Hybrid Network.
 
 | Module | | Use it when |
 |---|---|---|
@@ -162,6 +164,17 @@ curl -s localhost:8467/api/racks -d '{"id":"AEC-1","settings":{"adapt":70}}'
 curl -s localhost:8467/api/racks -d '{"id":"AEC-1","on":false}'   # out: straight through
 ```
 <!-- /made:api -->
+
+The M705E also takes the far end as its KEY:
+
+```sh
+curl -s localhost:8467/api/racks -d '{"id":"AEC-1","key":"<flow id>"}'    # the far end; "" removes it
+curl -s localhost:8467/api/racks -d '{"id":"AEC-1","key_db":-3}'          # KEY level, −20 to +20 dB
+curl -s localhost:8467/api/racks -d '{"id":"AEC-1","settings":{"reset":true}}'   # learn the room again
+```
+
+- `GET /api/racks/flows` lists the flows that a module can take.
+- The ids of this bucket are `AEC-1`, `AEC-1.2` to `AEC-1.6`, `CTC-1` and `CTC-1.2` to `CTC-1.4`.
 
 ## Parameters
 
@@ -323,17 +336,25 @@ use serde_json::json;
 use wbs_inserts::Insert;
 
 fn main() {
-    let mut aec = Insert::new("AEC-1").unwrap().dsp; // the M705E; "CTC-1" is the M705C
-    aec.set(json!({"tail_ms": 100.0, "suppress_db": 0.0}).as_object().unwrap()).unwrap();
-    let mut s = 7u32; // noise for the far end
-    let far: Vec<f32> = (0..48000 * 4).map(|_| { s ^= s << 13; s ^= s >> 17; s ^= s << 5; (s as f32 / u32::MAX as f32 - 0.5) * 0.6 }).collect();
-    for n in (480..far.len()).step_by(480) {
-        let key = &far[n..][..480];
-        let mut mic: Vec<f32> = far[n - 144..][..480].iter().map(|x| x * 0.5).collect(); // 3 ms late, 6 dB down
-        aec.process_keyed(48000, &mut [&mut mic], &[key]);
+    let mut echo_canceller = Insert::new("AEC-1").unwrap().dsp; // the M705E; "CTC-1" is the M705C
+    echo_canceller.set(json!({"tail_ms": 100.0, "suppress_db": 0.0}).as_object().unwrap()).unwrap();
+    let mut noise_state = 7u32; // noise for the far end
+    let far: Vec<f32> = (0..48000 * 4)
+        .map(|_| {
+            noise_state ^= noise_state << 13;
+            noise_state ^= noise_state >> 17;
+            noise_state ^= noise_state << 5;
+            (noise_state as f32 / u32::MAX as f32 - 0.5) * 0.6
+        })
+        .collect();
+    for block_start in (480..far.len()).step_by(480) {
+        let key = &far[block_start..][..480];
+        // 3 milliseconds late, 6 decibels down
+        let mut microphone: Vec<f32> = far[block_start - 144..][..480].iter().map(|sample| sample * 0.5).collect();
+        echo_canceller.process_keyed(48000, &mut [&mut microphone], &[key]);
     }
-    println!("the echo is {} dB down", aec.meters()["erle_db"]);
-    assert_eq!(aec.meters()["cancel20"], true);
+    println!("the echo is {} dB down", echo_canceller.meters()["erle_db"]);
+    assert_eq!(echo_canceller.meters()["cancel20"], true);
 }
 ```
 
@@ -354,7 +375,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `Echo.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
 
   ```ts
-  mountLazy(echoStageEl, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([m, f], el) => new m.EchoView(el, f.m401fFaces(10)).build());
+  mountLazy(echoStageElement, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([loaded, faces], element) => new loaded.EchoView(element, faces.makeFeedbackSuppressorFaces(10)).build());
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
@@ -373,7 +394,8 @@ node tools/module-test.mjs Echo.WBSps.ca
 
 Its program is a microphone, its KEY (the second receiver) the far end: what that room's loudspeaker plays.
 It learns the path from the speaker to the microphone and takes that echo out, leaving the talker in the room. A
-partitioned block frequency-domain adaptive filter (blocks of 256, 512-point FFT, NLMS, 20 … 500 ms of TAIL); learning
+partitioned block frequency-domain adaptive filter (blocks of 256, 512-point FFT (Fast Fourier Transform), NLMS
+(normalised least mean squares), 20 … 500 ms of TAIL); learning
 holds while the room talks over the far end (TALK) and while the far end is silent; SUPPRESS takes the residual further
 down while only the far end talks; KEY DLY holds the KEY back when it arrives before its echo. 256 samples late. Every
 channel its own filter, one KEY for all. Without a KEY: straight through. Out flow `<source>.EchoFree`.
@@ -392,6 +414,24 @@ attenuation, shelves). It takes Spatial Intercom's per-user XTC settings as they
 (`inserts/src/xtc.rs`: the geometry, the rooms, and Colin Fahy's Python rewritten in Rust, bit-exact) and the notes on
 both XTCs ([`inserts/reference/XTC.md`](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/blob/main/inserts/reference/XTC.md))
 are in Plugin-Core.
+
+## Install
+
+The DSP (Digital Signal Processing) is part of the Audio Tap (through Plugin-Core `inserts`), and the face is part of
+the XTM (Ward-Beck XTM console). There is no separate install for this module.
+
+1. Install the Audio Tap. See [Quick Start](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#-quick-start).
+2. Open https://xtm.wbsps.ca on the same computer.
+
+To test the DSP, run `cargo test -p wbs-inserts` in
+[Ward-Beck-Plugin-Core](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core).
+
+## MIDI 2.0
+
+The draft profile is in [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). It is one profile
+for the `racks` engine of the Tap, so it also lists the other inserts. The parameters of this bucket start with
+`racks/aec-1/` and `racks/ctc-1/`. The tool `tools/midi2_profiles.py` of the WBSps.ca workspace writes these files. Do
+not edit them by hand.
 
 ## Where the code is
 

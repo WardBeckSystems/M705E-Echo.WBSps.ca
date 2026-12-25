@@ -27,3 +27,5 @@ Start the Audio Tap (`http://localhost:8467`) and open the XTM, PROCESSING → E
 4. RESET: the 6 / 20 lamps go out and it learns again. TAIL longer for a bigger room; KEY DLY when the KEY is early.
 5. On an M705C pick a stereo binaural flow; set SPKR, DIST, HEAD to the speakers and the listener: the plan follows.
    Listen on the speakers from the sweet spot: sound outside the speakers. DEPTH 0: plain stereo.
+
+Last test by hand: no record.

@@ -4,6 +4,10 @@ The M705E echo cancellers and M705C crosstalk cancellers as inserts (the ids of 
 
 ## Automated
 
+From a clone of this repository alone: `node test/run.mjs` (it fetches the shell that
+[module-interface.json](module-interface.json) names and writes `test/results/`; the guide is "Test a module" in the XTM's
+[docs/SDK.md](https://github.com/WardBeckSystems/XTM.WBSps.ca/blob/main/docs/SDK.md#test-a-module)).
+
 DSP (in Ward-Beck-Plugin-Core): `cargo test -p wbs-inserts` — the AEC learns a room (over 25 dB of echo gone), keeps a
 talker who speaks over the far end, passes straight through without a KEY; the CTC's geometry matches the Python's and
 it cancels the modelled crosstalk at the far ear; golden files `tests/golden/AEC-1.json`, `CTC-1.json`.

@@ -7,7 +7,7 @@
 | **M705C Crosstalk Canceller** | LOUDSPEAKERS THAT PLAY AS HEADPHONES DO | [#echo](https://xtm.wbsps.ca/#echo) | new; from [M705](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M705-Hybrid-Network) | [wbs-inserts](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/tree/main/inserts/src) |
 <!-- /made:top -->
 
-The ECHO bucket of the Ward-Beck XTM (PROCESSING → ECHO): echo and crosstalk cancellers as inserts on any flow. The first bucket holds
+The ECHO bucket of the Ward-Beck XTM (FILTERS → ECHO): echo and crosstalk cancellers as inserts on any flow. The first bucket holds
 ten modules: six M705E and four M705C. A second bucket holds ten M401F feedback suppressors
 ([Feedback-Suppressor](https://github.com/WardBeckSystems/M401F-Feedback-Suppressor.WBSps.ca), its own repository).
 The M705E and M705C take their numbers from the family of the M705 Hybrid Network.

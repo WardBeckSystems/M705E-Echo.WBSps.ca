@@ -14,12 +14,12 @@ Face, from the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.
 node tools/module-test.mjs Echo.WBSps.ca
 ```
 
-It runs what [test/module-test.json](test/module-test.json) lists: links, the XTM opened headless on PROCESSING → ECHO
+It runs what [test/module-test.json](test/module-test.json) lists: links, the XTM opened headless on FILTERS → ECHO
 (at least 10 modules, M705E and M705C shown, nothing spilling out of a module), and `/api/racks` when the Tap answers.
 
 ## By hand
 
-Start the Audio Tap (`http://localhost:8467`) and open the XTM, PROCESSING → ECHO.
+Start the Audio Tap (`http://localhost:8467`) and open the XTM, FILTERS → ECHO.
 
 1. On an M705E pick a microphone's flow on the RECEIVER and the far end (what its loudspeaker plays) on KEY.
 2. Play the far end alone: FAR lights, then 6 and 20 as it learns; the microphone's echo falls in the OUT bars.

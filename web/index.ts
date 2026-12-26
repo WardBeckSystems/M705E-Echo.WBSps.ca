@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The ECHO rack (PROCESSING; user, 2026-12-12: "i would like an echo cancelation … these should be in the process
+ * The ECHO rack (FILTERS; user, 2026-12-12: "i would like an echo cancelation … these should be in the process
  * rack"): echo and crosstalk cancellers as inserts on any flow, their DSP (Digital Signal Processing) in
  * Ward-Beck-Plugin-Core/inserts (aec.rs, ctc.rs) run by the Audio Tap (/api/racks). One rack of ten (the ids of the DSP
  * stay AEC-1 (Acoustic Echo Canceller) and CTC-1 (Crosstalk Canceller)):
@@ -29,9 +29,9 @@ export const ECHO_FACES: InsertFace[] = [
 
 export class EchoView {
   /** `more`: the faces of the racks after the first (rack 2: the M401Fs), each list starting a rack. */
-  constructor(private el: HTMLElement, private more: InsertFace[] = []) {}
+  constructor(private element: HTMLElement, private more: InsertFace[] = []) {}
   build(): this {
-    new InsertRack(this.el, [...ECHO_FACES, ...this.more.map((face, index) => (index ? face : { ...face, rackBreak: true }))], 'ECHO').build();
+    new InsertRack(this.element, [...ECHO_FACES, ...this.more.map((face, index) => (index ? face : { ...face, rackBreak: true }))], 'ECHO').build();
     return this;
   }
 }

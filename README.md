@@ -20,6 +20,133 @@ The M705E and M705C take their numbers from the family of the M705 Hybrid Networ
 Until 2026-12-17 the faces read AEC-1 and CTC-1. The ids did not change: the insert ids, the API, the parameters and the
 saved settings still say `AEC-1` and `CTC-1` (a second copy is `AEC-1.2`).
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M705E Echo Canceller
+
+#### What it is for
+
+The M705E removes the echo of a far talker from a microphone. The echo occurs when the microphone hears the loudspeaker that plays the far talker. Use it for interviews and conferences.
+
+#### How it works
+
+The Audio Tap runs the M705E as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .EchoFree at the end; the source flow does not change. KEY is the sound that goes to the loudspeaker. The module learns how the room changes that sound on its way to the microphone, and takes the result away. The output is late by 256 samples, which is 5.3 ms at 48 kHz.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **RECEIVER** | In the drawer under the bottom screw. Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .EchoFree, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel. |
+| 2 | **KEY** | In the drawer under the bottom screw. Selects the flow that goes to the loudspeaker, which is the far talker. Without it, the microphone goes straight through. |
+| 3 | **FAR** | The green lamp lights while the far talker speaks. |
+| 4 | **TALK** | The amber lamp lights while somebody in the room speaks over the far talker. The module then stops learning. |
+| 5 | **6** | The green lamp lights when the echo is more than 6 dB lower. |
+| 6 | **20** | The green lamp lights when the echo is more than 20 dB lower. |
+| 7 | **ADAPT** | Sets how fast the module learns the room, from 0 to 100 %. It starts at 70 %. At 0 it keeps what it learned. |
+| 8 | **TAIL ms** | Sets how long an echo the module can remove, from 20 to 500 ms. It starts at 200 ms. A change makes the module learn again. |
+| 9 | **SUPPRESS** | Turns the rest of the echo down while only the far talker speaks, from 0 to 40 dB. It starts at 12 dB. |
+| 10 | **KEY DLY** | Makes the KEY late, from 0 to 1000 ms. It starts at 0 ms. Use it when the loudspeaker sound comes much later than the KEY. |
+| 11 | **VU meter** | Shows the level of the output. 0 VU is −20 dBFS. |
+| 12 | **RESET** | The black key makes the module forget the room and learn again. |
+| 13 | **IN lamp** | The red lamp lights while the module is in. |
+| 14 | **AEC** | The red key puts the module in or out. It starts in. When it is out, the sound goes straight through. |
+
+#### How to stop the far talker from hearing an echo
+
+1. Push the bottom screw.
+2. Pick the microphone at RECEIVER.
+3. Pick the flow of the loudspeaker at KEY, then push the screw again.
+4. Push AEC until the IN lamp lights.
+5. Let the far talker speak alone for some seconds.
+6. Look that FAR lights, and then 6 and 20.
+
+**Result:** The lamp 20 lights, and the far talker does not hear the echo in the .EchoFree flow.
+
+#### How to set the module for a big room
+
+1. Turn TAIL ms up to 400.
+2. Push RESET.
+3. Let the far talker speak alone until the lamp 6 lights.
+4. Turn SUPPRESS up when a weak echo is left.
+
+**Result:** The long echo of the room is gone.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| FAR never lights. | KEY has no flow, or the far talker is silent. | Open the drawer and pick the loudspeaker flow at KEY. |
+| FAR lights, but 6 stays dark. | The echo comes later than TAIL ms permits. | Turn KEY DLY or TAIL ms up. |
+| The echo comes back after somebody moved the microphone. | The module still has the old place. | Push RESET and let the far talker speak. |
+| The room talker gets quiet when both speak. | SUPPRESS is high, and the module does not know the room yet. | Let the far talker speak alone until 6 lights, or turn SUPPRESS down. |
+| The face is dark and nothing moves. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+
+#### Good to know
+
+- The module learns only while the far talker speaks and nobody speaks in the room.
+
+### M705C Crosstalk Canceller
+
+#### What it is for
+
+The M705C makes two loudspeakers sound wide, like headphones. Each ear normally hears both loudspeakers. The module removes the sound of the wrong loudspeaker at each ear.
+
+#### How it works
+
+The Audio Tap runs the M705C as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Transaural at the end; the source flow does not change. It works on pairs of channels: 1 and 2, 3 and 4, and so on. It uses the distances that you set, so the effect is correct at one listening place. A last single channel goes straight through.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **RECEIVER** | In the drawer under the bottom screw. Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Transaural, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel. |
+| 2 | **Plan** | Shows the two loudspeakers and the head from above, to scale, with the letter of the room. |
+| 3 | **SPKR m** | Sets the distance between the two loudspeakers, from 0.1 to 5 m. It starts at 0.3 m. |
+| 4 | **DIST m** | Sets your distance from the line between the loudspeakers, from 0.2 to 5 m. It starts at 0.56 m. |
+| 5 | **HEAD cm** | Sets the distance between the ears, from 12 to 30 cm. It starts at 21.5 cm. It must be less than SPKR m. |
+| 6 | **DEPTH** | Sets how much of the wrong sound the module removes, from 0 to 100 %. It starts at 70 %. |
+| 7 | **ROOM** | Marks the room of the loudspeakers with a letter from A to E. It starts at A. It does not change the sound. |
+| 8 | **LOW CUT Hz** | Sets the frequency below which the module does not work, from 20 to 1000 Hz. It starts at 200 Hz. |
+| 9 | **Lamp** | The red lamp lights while the module removes the wrong sound. |
+| 10 | **CTC** | The red key puts the module in or out. It starts in. When it is out, the sound goes straight through. |
+
+#### How to make small loudspeakers sound wide
+
+1. Push the bottom screw, pick the source at RECEIVER, then push the screw again.
+2. Push CTC in.
+3. Measure the distance between the loudspeakers and set SPKR m.
+4. Measure your distance from them and set DIST m.
+5. Sit in the middle and listen to the .Transaural flow.
+6. Turn DEPTH up until the sound is wide but natural.
+
+**Result:** Sounds come from places beside the loudspeakers.
+
+#### How to play a recording made for headphones
+
+1. Pick the recording at RECEIVER.
+2. Set SPKR m, DIST m and HEAD cm.
+3. Turn DEPTH to 100 %.
+4. Sit exactly in the middle and do not turn your head.
+
+**Result:** The recording sounds around you, as it does on headphones.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The effect disappears when you move. | The distances are correct for one place only. | Sit in the middle, or set DIST m for the new place. |
+| SPKR m does not go lower. | The loudspeakers must be farther apart than the ears. | Turn HEAD cm down first. |
+| The lamp is dark while CTC is in. | The sound is silent, or DEPTH is at 0. | Look at the IN bars in the drawer, and turn DEPTH up. |
+| The face is dark and nothing moves. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+
+#### Good to know
+
+- Do not send the .Transaural flow to a transmitter. It is correct only for the listening place.
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
